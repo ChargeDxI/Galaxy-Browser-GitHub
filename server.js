@@ -34,7 +34,7 @@ const PROXY_HOST = "127.0.0.1";
 const PROXY_PORT = 3001;
 
 const ROOT = __dirname;
-const GALAXY_HTML = path.join(ROOT, "Galaxy.html");
+const INDEX_HTML = path.join(ROOT, "index.html");
 
 const MAX_RESPONSE = 80 * 1024 * 1024;
 const MAX_REQUEST_BODY = 50 * 1024 * 1024;
@@ -1614,10 +1614,10 @@ const uiServer = http.createServer(
 
         if (
             requestURL.pathname === "/" ||
-            requestURL.pathname === "/Galaxy.html"
+            requestURL.pathname === "/index.html"
         ) {
             fs.readFile(
-                GALAXY_HTML,
+                INDEX_HTML,
                 (error, data) => {
                     if (error) {
                         res.writeHead(
@@ -1629,7 +1629,7 @@ const uiServer = http.createServer(
                         );
 
                         res.end(
-                            "Galaxy.html could not be loaded."
+                            "index.html could not be loaded."
                         );
 
                         return;
