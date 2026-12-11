@@ -1,0 +1,3575 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Galaxy Browser</title>
+
+<style>
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+
+html,body{
+    width:100%;
+    height:100%;
+    overflow:hidden;
+    font-family:Segoe UI,Arial,sans-serif;
+    background:#070b14;
+    color:#eef5ff;
+}
+
+button,input,select{
+    font:inherit;
+}
+
+button{
+    border:0;
+    cursor:pointer;
+}
+
+#browser{
+    width:100%;
+    height:100vh;
+    display:flex;
+    flex-direction:column;
+    background:
+        radial-gradient(circle at 15% 0%,rgba(65,105,255,.12),transparent 30%),
+        radial-gradient(circle at 85% 0%,rgba(0,220,255,.08),transparent 30%),
+        #070b14;
+}
+
+/* =========================
+   TITLE BAR
+========================= */
+
+#titlebar{
+    height:34px;
+    flex-shrink:0;
+    display:flex;
+    align-items:center;
+    padding:0 10px;
+    background:linear-gradient(180deg,#101827,#0b111d);
+    border-bottom:1px solid #1d2b40;
+}
+
+.brand{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    min-width:180px;
+    font-size:13px;
+    font-weight:600;
+    color:#dcecff;
+}
+
+.orbit-logo{
+    width:19px;
+    height:19px;
+    border:2px solid #4cc9ff;
+    border-radius:50%;
+    position:relative;
+    box-shadow:0 0 10px rgba(76,201,255,.45);
+}
+
+.orbit-logo:before{
+    content:"";
+    position:absolute;
+    width:7px;
+    height:7px;
+    border-radius:50%;
+    background:#75e4ff;
+    top:4px;
+    left:4px;
+    box-shadow:0 0 8px #75e4ff;
+}
+
+.orbit-logo:after{
+    content:"";
+    position:absolute;
+    width:24px;
+    height:9px;
+    border:1px solid #4cc9ff;
+    border-radius:50%;
+    left:-5px;
+    top:3px;
+    transform:rotate(-25deg);
+}
+
+.window-buttons{
+    margin-left:auto;
+    display:flex;
+    gap:4px;
+}
+
+.window-buttons button{
+    width:30px;
+    height:24px;
+    color:#aebed4;
+    background:transparent;
+    border-radius:4px;
+}
+
+.window-buttons button:hover{
+    background:#1c293d;
+    color:white;
+}
+
+/* =========================
+   TABS
+========================= */
+
+#tabs{
+    height:38px;
+    flex-shrink:0;
+    display:flex;
+    align-items:flex-end;
+    gap:3px;
+    padding:4px 7px 0;
+    background:#0a101b;
+    border-bottom:1px solid #26364c;
+    overflow-x:auto;
+}
+
+.tab{
+    height:34px;
+    min-width:150px;
+    max-width:250px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:0 8px 0 11px;
+    background:#101927;
+    color:#9fb1c9;
+    border:1px solid #1d2c41;
+    border-bottom:0;
+    border-radius:8px 8px 0 0;
+    user-select:none;
+}
+
+.tab.active{
+    background:#121e30;
+    color:#fff;
+    border-color:#2c496c;
+}
+
+.tab-favicon{
+    width:16px;
+    height:16px;
+    flex-shrink:0;
+    border-radius:4px;
+}
+
+.tab-title{
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    flex:1;
+    font-size:12px;
+}
+
+.tab-close{
+    width:20px;
+    height:20px;
+    color:#778ba4;
+    background:transparent;
+    border-radius:4px;
+}
+
+.tab-close:hover{
+    background:#26384f;
+    color:white;
+}
+
+#newTab{
+    width:32px;
+    height:30px;
+    margin-bottom:3px;
+    border-radius:6px;
+    color:#9db4ce;
+    background:transparent;
+    font-size:20px;
+}
+
+#newTab:hover{
+    background:#1a2a40;
+    color:white;
+}
+
+/* =========================
+   NAVIGATION
+========================= */
+
+#toolbar{
+    height:48px;
+    flex-shrink:0;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    padding:7px 9px;
+    background:#0c1421;
+    border-bottom:1px solid #1e2c40;
+}
+
+.nav-btn{
+    width:32px;
+    height:32px;
+    border-radius:7px;
+    background:#121d2d;
+    border:1px solid #203149;
+    color:#9db0c7;
+    font-size:16px;
+}
+
+.nav-btn:hover{
+    background:#1b2b42;
+    color:white;
+}
+
+.nav-btn:disabled{
+    opacity:.35;
+    cursor:default;
+}
+
+#addressWrap{
+    flex:1;
+    height:34px;
+    display:flex;
+    align-items:center;
+    border-radius:9px;
+    background:#0a111c;
+    border:1px solid #263952;
+    overflow:hidden;
+    transition:.15s;
+}
+
+#addressWrap:focus-within{
+    border-color:#3b8cff;
+    box-shadow:0 0 0 2px rgba(59,140,255,.12);
+}
+
+#security{
+    width:35px;
+    text-align:center;
+    color:#64d99a;
+    font-size:14px;
+}
+
+#address{
+    flex:1;
+    min-width:0;
+    height:100%;
+    border:0;
+    outline:0;
+    background:transparent;
+    color:#eaf3ff;
+    padding:0 6px;
+    font-size:13px;
+}
+
+#address::placeholder{
+    color:#61748d;
+}
+
+#searchEngine{
+    width:112px;
+    height:30px;
+    border:1px solid #253750;
+    border-radius:6px;
+    background:#101b2b;
+    color:#b8c9dd;
+    outline:0;
+    font-size:12px;
+}
+
+.tool-btn{
+    width:32px;
+    height:32px;
+    background:#121d2d;
+    border:1px solid #203149;
+    color:#a8bbd2;
+    border-radius:7px;
+}
+
+.tool-btn:hover{
+    color:white;
+    background:#1b2b42;
+}
+
+/* =========================
+   LOADING
+========================= */
+
+#loadingLine{
+    height:2px;
+    width:0;
+    flex-shrink:0;
+    background:linear-gradient(90deg,#287cff,#58e4ff);
+    box-shadow:0 0 9px rgba(54,165,255,.8);
+    transition:width .2s;
+}
+
+/* =========================
+   CONTENT
+========================= */
+
+#content{
+    flex:1;
+    min-height:0;
+    position:relative;
+    background:#080e18;
+}
+
+#views{
+    position:absolute;
+    inset:0;
+}
+
+.view{
+    position:absolute;
+    inset:0;
+    display:none;
+    overflow:auto;
+}
+
+.view.active{
+    display:block;
+}
+
+#webView{
+    overflow:hidden;
+    background:#fff;
+}
+
+#webView iframe{
+    width:100%;
+    height:100%;
+    border:0;
+    display:block;
+    background:white;
+}
+
+/* =========================
+   HOME
+========================= */
+
+.home{
+    min-height:100%;
+    padding:65px 30px 60px;
+    background:
+        radial-gradient(circle at 50% 15%,rgba(49,115,255,.18),transparent 30%),
+        radial-gradient(circle at 20% 80%,rgba(0,220,255,.06),transparent 30%),
+        #080e18;
+}
+
+.home-center{
+    max-width:1050px;
+    margin:auto;
+}
+
+.galaxy-heading{
+    text-align:center;
+    margin-bottom:34px;
+}
+
+.big-logo{
+    width:92px;
+    height:92px;
+    margin:0 auto 18px;
+    border:3px solid #43c8ff;
+    border-radius:50%;
+    position:relative;
+    box-shadow:
+        0 0 20px rgba(67,200,255,.45),
+        inset 0 0 20px rgba(67,200,255,.15);
+}
+
+.big-logo:before{
+    content:"";
+    position:absolute;
+    width:32px;
+    height:32px;
+    background:#6be2ff;
+    border-radius:50%;
+    top:27px;
+    left:27px;
+    box-shadow:0 0 25px #50dfff;
+}
+
+.big-logo:after{
+    content:"";
+    position:absolute;
+    width:110px;
+    height:38px;
+    border:3px solid #43c8ff;
+    border-radius:50%;
+    left:-12px;
+    top:24px;
+    transform:rotate(-20deg);
+}
+
+.galaxy-heading h1{
+    font-size:46px;
+    letter-spacing:3px;
+    color:#f2f8ff;
+}
+
+.galaxy-heading p{
+    margin-top:7px;
+    color:#8195ae;
+    font-size:14px;
+}
+
+.home-search{
+    max-width:760px;
+    margin:0 auto 44px;
+}
+
+.home-search form{
+    display:flex;
+    height:52px;
+    border-radius:13px;
+    overflow:hidden;
+    background:#0d1725;
+    border:1px solid #29415e;
+    box-shadow:0 10px 40px rgba(0,0,0,.3);
+}
+
+.home-search input{
+    flex:1;
+    min-width:0;
+    border:0;
+    outline:0;
+    padding:0 18px;
+    color:white;
+    background:transparent;
+    font-size:15px;
+}
+
+.home-search button{
+    width:115px;
+    color:white;
+    background:linear-gradient(135deg,#2768ff,#239ddf);
+    font-weight:600;
+}
+
+.section-title{
+    color:#b8c9dd;
+    font-size:13px;
+    letter-spacing:1px;
+    margin:0 0 13px;
+    text-transform:uppercase;
+}
+
+.quick-grid{
+    display:grid;
+    grid-template-columns:repeat(6,1fr);
+    gap:12px;
+    margin-bottom:35px;
+}
+
+.quick-card{
+    min-height:96px;
+    padding:17px 13px;
+    border:1px solid #203149;
+    border-radius:12px;
+    background:linear-gradient(145deg,#101a29,#0c1421);
+    color:#dcecff;
+    text-align:left;
+    transition:.15s;
+}
+
+.quick-card:hover{
+    transform:translateY(-2px);
+    border-color:#3a70a9;
+    background:#132238;
+}
+
+.quick-icon{
+    font-size:22px;
+    margin-bottom:10px;
+}
+
+.quick-name{
+    font-size:13px;
+    font-weight:600;
+}
+
+.quick-url{
+    font-size:10px;
+    color:#71869f;
+    margin-top:4px;
+}
+
+.tools-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:12px;
+}
+
+.tool-card{
+    padding:18px;
+    border:1px solid #203149;
+    border-radius:12px;
+    background:#0d1725;
+    cursor:pointer;
+}
+
+.tool-card:hover{
+    border-color:#3b6796;
+    background:#111f32;
+}
+
+.tool-card b{
+    display:block;
+    margin-bottom:6px;
+    color:#dcecff;
+}
+
+.tool-card span{
+    color:#71869f;
+    font-size:12px;
+}
+
+/* =========================
+   INTERNAL PAGES
+========================= */
+
+.internal{
+    padding:32px;
+    max-width:1050px;
+    margin:auto;
+}
+
+.internal h1{
+    font-size:28px;
+    margin-bottom:8px;
+}
+
+.internal-sub{
+    color:#71869f;
+    margin-bottom:25px;
+}
+
+.panel{
+    background:#0d1725;
+    border:1px solid #21344d;
+    border-radius:12px;
+    overflow:hidden;
+}
+
+.panel-row{
+    padding:15px 17px;
+    border-bottom:1px solid #1b2a3e;
+    display:flex;
+    align-items:center;
+    gap:14px;
+}
+
+.panel-row:last-child{
+    border-bottom:0;
+}
+
+.panel-row:hover{
+    background:#111e30;
+}
+
+.panel-main{
+    flex:1;
+    min-width:0;
+}
+
+.panel-title{
+    color:#dcecff;
+    font-size:13px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+}
+
+.panel-meta{
+    color:#657b95;
+    font-size:11px;
+    margin-top:4px;
+}
+
+.action{
+    padding:8px 12px;
+    border-radius:7px;
+    background:#16273d;
+    border:1px solid #29435f;
+    color:#bcd1e9;
+}
+
+.action:hover{
+    background:#203754;
+    color:white;
+}
+
+.danger{
+    background:#351820;
+    border-color:#66303b;
+    color:#ffabb8;
+}
+
+/* =========================
+   SEARCH PAGE
+========================= */
+
+.search-page{
+    min-height:100%;
+    padding:50px 25px;
+    background:
+        radial-gradient(circle at 50% 0%,rgba(55,116,255,.12),transparent 35%),
+        #080e18;
+}
+
+.search-box{
+    max-width:760px;
+    margin:auto;
+}
+
+.search-box h1{
+    text-align:center;
+    font-size:34px;
+    margin-bottom:8px;
+}
+
+.search-box p{
+    text-align:center;
+    color:#71869f;
+    margin-bottom:28px;
+}
+
+.search-actions{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:12px;
+}
+
+.search-result{
+    padding:18px;
+    border:1px solid #21364f;
+    border-radius:11px;
+    background:#0d1725;
+    cursor:pointer;
+}
+
+.search-result:hover{
+    background:#122138;
+    border-color:#3b6796;
+}
+
+.search-result b{
+    color:#e4efff;
+}
+
+.search-result span{
+    display:block;
+    color:#7288a1;
+    font-size:12px;
+    margin-top:5px;
+}
+
+/* =========================
+   BLOCKED / ERROR
+========================= */
+
+.block-page{
+    height:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:25px;
+    background:#080e18;
+}
+
+.block-card{
+    max-width:650px;
+    width:100%;
+    padding:35px;
+    text-align:center;
+    border:1px solid #293c54;
+    border-radius:16px;
+    background:linear-gradient(145deg,#101a29,#0b131f);
+    box-shadow:0 20px 70px rgba(0,0,0,.35);
+}
+
+.block-icon{
+    font-size:48px;
+    margin-bottom:15px;
+}
+
+.block-card h2{
+    margin-bottom:10px;
+}
+
+.block-card p{
+    color:#778da7;
+    line-height:1.6;
+    margin-bottom:20px;
+}
+
+.block-url{
+    padding:10px;
+    margin-bottom:20px;
+    border-radius:8px;
+    background:#080e18;
+    color:#7690ad;
+    font-size:12px;
+    word-break:break-all;
+}
+
+.block-actions{
+    display:flex;
+    justify-content:center;
+    gap:9px;
+    flex-wrap:wrap;
+}
+
+.primary{
+    padding:10px 15px;
+    border-radius:8px;
+    background:#2878ff;
+    color:white;
+}
+
+.secondary{
+    padding:10px 15px;
+    border-radius:8px;
+    background:#17273c;
+    border:1px solid #29425e;
+    color:#bfd0e4;
+}
+
+/* =========================
+   STATUS
+========================= */
+
+#statusbar{
+    height:24px;
+    flex-shrink:0;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:0 10px;
+    color:#60758f;
+    font-size:10px;
+    background:#09111c;
+    border-top:1px solid #1a293d;
+}
+
+.status-dot{
+    width:7px;
+    height:7px;
+    border-radius:50%;
+    background:#49d990;
+    box-shadow:0 0 7px #49d990;
+}
+
+.status-dot.offline{
+    background:#e05a67;
+    box-shadow:0 0 7px #e05a67;
+}
+
+#statusText{
+    flex:1;
+}
+
+#proxyStatus{
+    color:#7289a2;
+}
+
+/* =========================
+   TOAST
+========================= */
+
+#toast{
+    position:fixed;
+    right:18px;
+    bottom:42px;
+    z-index:1000;
+    padding:11px 15px;
+    border:1px solid #2a415e;
+    border-radius:9px;
+    background:#101c2c;
+    color:#d9e8f9;
+    box-shadow:0 10px 35px rgba(0,0,0,.4);
+    transform:translateY(20px);
+    opacity:0;
+    pointer-events:none;
+    transition:.2s;
+    font-size:12px;
+}
+
+#toast.show{
+    transform:translateY(0);
+    opacity:1;
+}
+
+/* =========================
+   MENU
+========================= */
+
+#menu{
+    position:fixed;
+    right:10px;
+    top:118px;
+    width:235px;
+    z-index:900;
+    display:none;
+    padding:7px;
+    border:1px solid #2a3f58;
+    border-radius:10px;
+    background:#0c1523;
+    box-shadow:0 18px 55px rgba(0,0,0,.5);
+}
+
+#menu.open{
+    display:block;
+}
+
+.menu-item{
+    width:100%;
+    text-align:left;
+    padding:10px 11px;
+    border-radius:7px;
+    color:#b8c9dd;
+    background:transparent;
+    font-size:12px;
+}
+
+.menu-item:hover{
+    color:white;
+    background:#17263a;
+}
+
+.menu-separator{
+    height:1px;
+    background:#1d2c40;
+    margin:6px 3px;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media(max-width:800px){
+    .quick-grid{
+        grid-template-columns:repeat(3,1fr);
+    }
+
+    .tools-grid{
+        grid-template-columns:repeat(2,1fr);
+    }
+
+    #searchEngine{
+        display:none;
+    }
+
+    .tab{
+        min-width:125px;
+    }
+}
+
+@media(max-width:520px){
+    .quick-grid{
+        grid-template-columns:repeat(2,1fr);
+    }
+
+    .tools-grid{
+        grid-template-columns:1fr;
+    }
+
+    .home{
+        padding:35px 15px;
+    }
+
+    .galaxy-heading h1{
+        font-size:34px;
+    }
+
+    .toolbar-extra{
+        display:none;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div id="browser">
+
+    <div id="titlebar">
+        <div class="brand">
+            <div class="orbit-logo"></div>
+            <span>Galaxy Browser</span>
+        </div>
+
+        <div class="window-buttons">
+            <button title="Minimize">—</button>
+            <button title="Maximize">□</button>
+            <button title="Close">×</button>
+        </div>
+    </div>
+
+    <div id="tabs"></div>
+
+    <div id="toolbar">
+
+        <button class="nav-btn" id="backBtn" title="Back">←</button>
+        <button class="nav-btn" id="forwardBtn" title="Forward">→</button>
+        <button class="nav-btn" id="reloadBtn" title="Reload">↻</button>
+        <button class="nav-btn" id="homeBtn" title="Home">⌂</button>
+
+        <div id="addressWrap">
+            <div id="security">🔒</div>
+            <input id="address"
+                   autocomplete="off"
+                   spellcheck="false"
+                   placeholder="Search or enter web address">
+        </div>
+
+        <select id="searchEngine" title="Search engine">
+            <option value="duck">DuckDuckGo</option>
+            <option value="bing">Bing</option>
+            <option value="google">Google</option>
+        </select>
+
+        <button class="tool-btn" id="bookmarkBtn" title="Bookmark">☆</button>
+        <button class="tool-btn" id="menuBtn" title="Menu">☰</button>
+
+    </div>
+
+    <div id="loadingLine"></div>
+
+    <div id="content">
+        <div id="views"></div>
+    </div>
+
+    <div id="statusbar">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusText">Galaxy Browser ready</span>
+        <span id="proxyStatus">Proxy: checking...</span>
+    </div>
+
+</div>
+
+<div id="toast"></div>
+
+<div id="menu">
+
+    <button class="menu-item" id="menuNewTab">＋ New Tab</button>
+    <button class="menu-item" id="menuDuplicate">Duplicate Tab</button>
+
+    <div class="menu-separator"></div>
+
+    <button class="menu-item" id="menuBookmark">☆ Bookmark Current Page</button>
+    <button class="menu-item" id="menuHistory">History</button>
+    <button class="menu-item" id="menuBookmarks">Bookmarks</button>
+    <button class="menu-item" id="menuDownloads">Downloads</button>
+
+    <div class="menu-separator"></div>
+
+    <button class="menu-item" id="menuSettings">Settings</button>
+    <button class="menu-item" id="menuAbout">About Galaxy</button>
+
+    <div class="menu-separator"></div>
+
+    <button class="menu-item" id="menuDirect">Open Current Page Directly</button>
+
+</div>
+
+<script>
+"use strict";
+
+/* =========================================================
+   GALAXY CONFIGURATION
+========================================================= */
+
+/*
+   IMPORTANT:
+
+   Galaxy itself can be opened directly as a file.
+
+   Websites are sent through the Node proxy on port 3001.
+
+   The OLD broken setup used:
+       /proxy?url=...
+
+   That made the browser look for:
+       file:///proxy...
+   or
+       http://127.0.0.1:3000/proxy...
+
+   The correct proxy is explicitly:
+       http://127.0.0.1:3001/proxy?url=...
+*/
+
+const PROXY_ORIGIN = "http://127.0.0.1:3001";
+const PROXY_PATH = PROXY_ORIGIN + "/proxy?url=";
+
+const HOME_URL = "galaxy://home";
+const HISTORY_KEY = "galaxy_history_v4";
+const BOOKMARKS_KEY = "galaxy_bookmarks_v4";
+const SETTINGS_KEY = "galaxy_settings_v4";
+
+const DEFAULT_SETTINGS = {
+    searchEngine:"duck",
+    openBlockedDirectly:false
+};
+
+let settings = loadJSON(SETTINGS_KEY, DEFAULT_SETTINGS);
+let historyStore = loadJSON(HISTORY_KEY, []);
+let bookmarks = loadJSON(BOOKMARKS_KEY, []);
+
+let tabs = [];
+let activeTabId = null;
+let nextTabId = 1;
+let toastTimer = null;
+let proxyOnline = false;
+
+/* =========================================================
+   ELEMENTS
+========================================================= */
+
+const tabsEl = document.getElementById("tabs");
+const viewsEl = document.getElementById("views");
+
+const address = document.getElementById("address");
+const addressWrap = document.getElementById("addressWrap");
+
+const backBtn = document.getElementById("backBtn");
+const forwardBtn = document.getElementById("forwardBtn");
+const reloadBtn = document.getElementById("reloadBtn");
+const homeBtn = document.getElementById("homeBtn");
+
+const bookmarkBtn = document.getElementById("bookmarkBtn");
+const menuBtn = document.getElementById("menuBtn");
+const menu = document.getElementById("menu");
+
+const loadingLine = document.getElementById("loadingLine");
+const statusText = document.getElementById("statusText");
+const proxyStatus = document.getElementById("proxyStatus");
+const statusDot = document.getElementById("statusDot");
+
+/* =========================================================
+   UTILITIES
+========================================================= */
+
+function loadJSON(key,fallback){
+    try{
+        const value = localStorage.getItem(key);
+        return value ? JSON.parse(value) : fallback;
+    }catch{
+        return fallback;
+    }
+}
+
+function saveJSON(key,value){
+    try{
+        localStorage.setItem(key,JSON.stringify(value));
+    }catch{}
+}
+
+function escapeHTML(value){
+    return String(value)
+        .replace(/&/g,"&amp;")
+        .replace(/</g,"&lt;")
+        .replace(/>/g,"&gt;")
+        .replace(/"/g,"&quot;")
+        .replace(/'/g,"&#039;");
+}
+
+function getDomainTitle(url){
+    try{
+        return new URL(url).hostname.replace(/^www\./,"") || "Web Page";
+    }catch{
+        return "Web Page";
+    }
+}
+
+function isHTTP(url){
+    return /^https?:\/\//i.test(url);
+}
+
+function isYouTubeURL(url){
+    try{
+        const u = new URL(url);
+
+        return /(^|\.)youtube\.com$/i.test(u.hostname) ||
+               /(^|\.)youtu\.be$/i.test(u.hostname);
+
+    }catch{
+        return false;
+    }
+}
+
+function getYouTubeVideoId(url){
+    try{
+        const u = new URL(url);
+
+        if(/youtu\.be$/i.test(u.hostname)){
+            return u.pathname
+                .replace(/^\/+/,"")
+                .split("/")[0] || null;
+        }
+
+        if(u.pathname === "/watch"){
+            return u.searchParams.get("v");
+        }
+
+        const match = u.pathname.match(
+            /^\/(?:shorts|embed|live)\/([^/?]+)/i
+        );
+
+        return match ? match[1] : null;
+
+    }catch{
+        return null;
+    }
+}
+
+function makeYouTubeEmbedURL(videoId){
+    return "https://www.youtube.com/embed/" +
+        encodeURIComponent(videoId) +
+        "?enablejsapi=1" +
+        "&playsinline=1" +
+        "&rel=0" +
+        "&modestbranding=1" +
+        "&origin=" + encodeURIComponent(location.origin);
+}
+
+/* =========================================================
+   PROXY
+========================================================= */
+
+function makeProxyURL(url){
+    return PROXY_PATH + encodeURIComponent(url);
+}
+
+/*
+   This is the critical fix.
+
+   Normal website:
+       https://www.microsoft.com/
+
+   becomes:
+       http://127.0.0.1:3001/proxy?url=https%3A%2F%2Fwww.microsoft.com%2F
+*/
+
+async function checkProxy(){
+    try{
+        const controller = new AbortController();
+
+        const timer = setTimeout(
+            () => controller.abort(),
+            2500
+        );
+
+        const response = await fetch(
+            PROXY_ORIGIN + "/health",
+            {
+                method:"GET",
+                cache:"no-store",
+                signal:controller.signal
+            }
+        );
+
+        clearTimeout(timer);
+
+        proxyOnline = response.ok;
+
+    }catch{
+        proxyOnline = false;
+    }
+
+    updateProxyStatus();
+}
+
+function updateProxyStatus(){
+    if(proxyOnline){
+        proxyStatus.textContent = "Proxy: online";
+        proxyStatus.style.color = "#63d99a";
+        statusDot.classList.remove("offline");
+    }else{
+        proxyStatus.textContent = "Proxy: offline";
+        proxyStatus.style.color = "#d78b94";
+        statusDot.classList.add("offline");
+    }
+}
+
+/* =========================================================
+   TAB DATA
+========================================================= */
+
+function createTabData(){
+    const id = nextTabId++;
+
+    return {
+        id,
+
+        title:"New Tab",
+
+        url:HOME_URL,
+
+        mode:"home",
+
+        history:[
+            {
+                url:HOME_URL,
+                title:"New Tab"
+            }
+        ],
+
+        historyIndex:0,
+
+        pendingURL:null,
+
+        suppressNextHistory:false,
+
+        frame:null,
+
+        view:null
+    };
+}
+
+function getActiveTab(){
+    return tabs.find(t => t.id === activeTabId) || null;
+}
+
+function getTab(id){
+    return tabs.find(t => t.id === id) || null;
+}
+
+/* =========================================================
+   TAB CREATION
+========================================================= */
+
+function newTab(){
+    const tab = createTabData();
+
+    tabs.push(tab);
+    activeTabId = tab.id;
+
+    renderTabs();
+    renderActiveTab();
+
+    return tab;
+}
+
+function closeTab(id){
+    const index = tabs.findIndex(t => t.id === id);
+
+    if(index === -1){
+        return;
+    }
+
+    const wasActive = activeTabId === id;
+
+    const tab = tabs[index];
+
+    if(tab.view && tab.view.parentNode){
+        tab.view.parentNode.removeChild(tab.view);
+    }
+
+    tabs.splice(index,1);
+
+    if(tabs.length === 0){
+
+        const replacement = createTabData();
+
+        tabs.push(replacement);
+        activeTabId = replacement.id;
+
+    }else if(wasActive){
+
+        const nextIndex = Math.max(
+            0,
+            Math.min(index,tabs.length - 1)
+        );
+
+        activeTabId = tabs[nextIndex].id;
+    }
+
+    renderTabs();
+    renderActiveTab();
+}
+
+function switchTab(id){
+    if(!getTab(id)){
+        return;
+    }
+
+    activeTabId = id;
+
+    renderTabs();
+    renderActiveTab();
+}
+
+/* =========================================================
+   TAB UI
+========================================================= */
+
+function faviconFor(url){
+    if(!isHTTP(url)){
+        return "data:image/svg+xml," + encodeURIComponent(`
+            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32">
+                <rect width="32" height="32" rx="7" fill="#17314b"/>
+                <circle cx="16" cy="16" r="7" fill="#55d8ff"/>
+            </svg>
+        `);
+    }
+
+    try{
+        const u = new URL(url);
+
+        return "https://www.google.com/s2/favicons?domain=" +
+            encodeURIComponent(u.hostname) +
+            "&sz=32";
+
+    }catch{
+        return "";
+    }
+}
+
+function renderTabs(){
+    tabsEl.innerHTML = "";
+
+    tabs.forEach(tab => {
+
+        const el = document.createElement("div");
+
+        el.className =
+            "tab" +
+            (tab.id === activeTabId ? " active" : "");
+
+        const icon = document.createElement("img");
+
+        icon.className = "tab-favicon";
+        icon.src = faviconFor(tab.url);
+
+        icon.onerror = () => {
+            icon.src = faviconFor(HOME_URL);
+        };
+
+        const title = document.createElement("div");
+
+        title.className = "tab-title";
+        title.textContent = tab.title || "New Tab";
+
+        const close = document.createElement("button");
+
+        close.className = "tab-close";
+        close.textContent = "×";
+
+        close.addEventListener("click",event => {
+            event.stopPropagation();
+            closeTab(tab.id);
+        });
+
+        el.appendChild(icon);
+        el.appendChild(title);
+        el.appendChild(close);
+
+        el.addEventListener("click",() => {
+            switchTab(tab.id);
+        });
+
+        tabsEl.appendChild(el);
+    });
+
+    const newButton = document.createElement("button");
+
+    newButton.id = "newTab";
+    newButton.title = "New Tab";
+    newButton.textContent = "+";
+
+    newButton.addEventListener("click",newTab);
+
+    tabsEl.appendChild(newButton);
+}
+
+/* =========================================================
+   VIEW MANAGEMENT
+========================================================= */
+
+function ensureView(tab){
+    if(tab.view){
+        return tab.view;
+    }
+
+    const view = document.createElement("div");
+
+    view.className = "view";
+
+    tab.view = view;
+
+    viewsEl.appendChild(view);
+
+    return view;
+}
+
+function renderActiveTab(){
+    tabs.forEach(tab => {
+
+        if(tab.view){
+            tab.view.classList.toggle(
+                "active",
+                tab.id === activeTabId
+            );
+        }
+    });
+
+    const tab = getActiveTab();
+
+    if(!tab){
+        return;
+    }
+
+    const view = ensureView(tab);
+
+    view.classList.add("active");
+
+    if(tab.mode === "web"){
+        showWebView(tab);
+    }else{
+        view.innerHTML = "";
+        view.appendChild(
+            createInternalView(tab)
+        );
+    }
+
+    updateToolbar();
+}
+
+/* =========================================================
+   HOME
+========================================================= */
+
+function createHomeView(tab){
+
+    const wrapper = document.createElement("div");
+
+    wrapper.className = "view home active";
+
+    wrapper.innerHTML = `
+        <div class="home-center">
+
+            <div class="galaxy-heading">
+
+                <div class="big-logo"></div>
+
+                <h1>Galaxy</h1>
+
+                <p>Your space on the web</p>
+
+            </div>
+
+            <div class="home-search">
+
+                <form id="homeSearchForm">
+
+                    <input
+                        id="homeSearchInput"
+                        autocomplete="off"
+                        spellcheck="false"
+                        placeholder="Search the web or enter an address"
+                    >
+
+                    <button type="submit">
+                        Search
+                    </button>
+
+                </form>
+
+            </div>
+
+            <div class="section-title">
+                Quick Access
+            </div>
+
+            <div class="quick-grid">
+
+                <button class="quick-card"
+                        data-url="https://www.youtube.com/">
+                    <div class="quick-icon">▶</div>
+                    <div class="quick-name">YouTube</div>
+                    <div class="quick-url">youtube.com</div>
+                </button>
+
+                <button class="quick-card"
+                        data-url="https://duckduckgo.com/">
+                    <div class="quick-icon">🦆</div>
+                    <div class="quick-name">DuckDuckGo</div>
+                    <div class="quick-url">duckduckgo.com</div>
+                </button>
+
+                <button class="quick-card"
+                        data-url="https://www.google.com/">
+                    <div class="quick-icon">G</div>
+                    <div class="quick-name">Google</div>
+                    <div class="quick-url">google.com</div>
+                </button>
+
+                <button class="quick-card"
+                        data-url="https://www.bing.com/">
+                    <div class="quick-icon">B</div>
+                    <div class="quick-name">Bing</div>
+                    <div class="quick-url">bing.com</div>
+                </button>
+
+                <button class="quick-card"
+                        data-url="https://www.reddit.com/">
+                    <div class="quick-icon">●</div>
+                    <div class="quick-name">Reddit</div>
+                    <div class="quick-url">reddit.com</div>
+                </button>
+
+                <button class="quick-card"
+                        data-url="https://www.wikipedia.org/">
+                    <div class="quick-icon">W</div>
+                    <div class="quick-name">Wikipedia</div>
+                    <div class="quick-url">wikipedia.org</div>
+                </button>
+
+            </div>
+
+            <div class="section-title">
+                Galaxy Tools
+            </div>
+
+            <div class="tools-grid">
+
+                <div class="tool-card" data-page="bookmarks">
+                    <b>☆ Bookmarks</b>
+                    <span>Saved websites</span>
+                </div>
+
+                <div class="tool-card" data-page="history">
+                    <b>◷ History</b>
+                    <span>Recently visited pages</span>
+                </div>
+
+                <div class="tool-card" data-page="settings">
+                    <b>⚙ Settings</b>
+                    <span>Galaxy preferences</span>
+                </div>
+
+                <div class="tool-card" data-page="about">
+                    <b>◉ About Galaxy</b>
+                    <span>Browser information</span>
+                </div>
+
+            </div>
+
+        </div>
+    `;
+
+    const form = wrapper.querySelector("#homeSearchForm");
+
+    form.addEventListener("submit",event => {
+
+        event.preventDefault();
+
+        const value =
+            wrapper.querySelector("#homeSearchInput").value.trim();
+
+        if(value){
+            navigate(value);
+        }
+    });
+
+    wrapper.querySelectorAll(".quick-card").forEach(button => {
+
+        button.addEventListener("click",() => {
+
+            navigate(button.dataset.url);
+
+        });
+
+    });
+
+    wrapper.querySelectorAll(".tool-card").forEach(card => {
+
+        card.addEventListener("click",() => {
+
+            showInternalPage(card.dataset.page);
+
+        });
+
+    });
+
+    return wrapper;
+}
+
+/* =========================================================
+   SEARCH
+========================================================= */
+
+function isProbablyURL(value){
+
+    const text = value.trim();
+
+    if(!text){
+        return false;
+    }
+
+    if(/^https?:\/\//i.test(text)){
+        return true;
+    }
+
+    if(/^localhost(?::\d+)?(?:\/.*)?$/i.test(text)){
+        return true;
+    }
+
+    if(/^[\w.-]+\.[a-z]{2,}(?:\/.*)?$/i.test(text)){
+        return true;
+    }
+
+    return false;
+}
+
+function normalizeURL(value){
+
+    let text = value.trim();
+
+    if(/^https?:\/\//i.test(text)){
+        return text;
+    }
+
+    return "https://" + text;
+}
+
+function getSearchBase(){
+
+    switch(settings.searchEngine){
+
+        case "google":
+            return "https://www.google.com/search?q=";
+
+        case "bing":
+            return "https://www.bing.com/search?q=";
+
+        default:
+            return "https://duckduckgo.com/?q=";
+    }
+}
+
+function buildSearchURL(query){
+
+    return getSearchBase() +
+        encodeURIComponent(query);
+}
+
+function showSearchPage(query){
+
+    const tab = getActiveTab();
+
+    if(!tab){
+        return;
+    }
+
+    tab.mode = "search";
+    tab.url = "search://" + query;
+    tab.title = "Search: " + query;
+
+    const view = ensureView(tab);
+
+    view.innerHTML = `
+        <div class="search-page">
+
+            <div class="search-box">
+
+                <h1>Galaxy Search</h1>
+
+                <p>
+                    Search for
+                    <strong>${escapeHTML(query)}</strong>
+                </p>
+
+                <div class="search-actions">
+
+                    <div class="search-result"
+                         data-url="${escapeHTML(
+                             "https://duckduckgo.com/?q=" +
+                             encodeURIComponent(query)
+                         )}">
+                        <b>DuckDuckGo</b>
+                        <span>Search DuckDuckGo inside Galaxy</span>
+                    </div>
+
+                    <div class="search-result"
+                         data-url="${escapeHTML(
+                             "https://html.duckduckgo.com/html/?q=" +
+                             encodeURIComponent(query)
+                         )}">
+                        <b>DuckDuckGo HTML</b>
+                        <span>Lightweight DuckDuckGo search</span>
+                    </div>
+
+                    <div class="search-result"
+                         data-url="${escapeHTML(
+                             "https://www.bing.com/search?q=" +
+                             encodeURIComponent(query)
+                         )}">
+                        <b>Bing</b>
+                        <span>Search Bing inside Galaxy</span>
+                    </div>
+
+                    <div class="search-result"
+                         data-url="${escapeHTML(
+                             "https://www.google.com/search?q=" +
+                             encodeURIComponent(query)
+                         )}">
+                        <b>Google</b>
+                        <span>Search Google inside Galaxy</span>
+                    </div>
+
+                    <div class="search-result"
+                         data-url="${escapeHTML(
+                             "https://www.youtube.com/results?search_query=" +
+                             encodeURIComponent(query)
+                         )}">
+                        <b>YouTube</b>
+                        <span>Search YouTube inside Galaxy</span>
+                    </div>
+
+                    <div class="search-result"
+                         data-url="${escapeHTML(
+                             "https://en.wikipedia.org/wiki/Special:Search?search=" +
+                             encodeURIComponent(query)
+                         )}">
+                        <b>Wikipedia</b>
+                        <span>Search Wikipedia inside Galaxy</span>
+                    </div>
+
+                    <div class="search-result"
+                         data-url="${escapeHTML(
+                             "https://www.reddit.com/search/?q=" +
+                             encodeURIComponent(query)
+                         )}">
+                        <b>Reddit</b>
+                        <span>Search Reddit inside Galaxy</span>
+                    </div>
+
+                    <div class="search-result"
+                         data-url="${escapeHTML(
+                             buildSearchURL(query)
+                         )}">
+                        <b>Default Search</b>
+                        <span>Use your selected search engine</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+    `;
+
+    view.className = "view active";
+
+    view.querySelectorAll(".search-result").forEach(result => {
+
+        result.addEventListener("click",() => {
+
+            navigate(result.dataset.url);
+
+        });
+
+    });
+
+    renderActiveTab();
+}
+
+/* =========================================================
+   INTERNAL PAGES
+========================================================= */
+
+function createInternalView(tab){
+
+    if(tab.mode === "home"){
+        return createHomeView(tab);
+    }
+
+    if(tab.mode === "search"){
+        return createHomeView(tab);
+    }
+
+    const wrapper = document.createElement("div");
+
+    wrapper.className = "view internal active";
+
+    if(tab.mode === "history"){
+
+        wrapper.innerHTML = `
+            <h1>History</h1>
+            <div class="internal-sub">
+                Recently visited pages
+            </div>
+
+            <div style="margin-bottom:15px">
+                <button class="action danger" id="clearHistory">
+                    Clear History
+                </button>
+            </div>
+
+            <div class="panel" id="historyPanel"></div>
+        `;
+
+        const panel = wrapper.querySelector("#historyPanel");
+
+        if(historyStore.length === 0){
+
+            panel.innerHTML = `
+                <div class="panel-row">
+                    <div class="panel-main">
+                        <div class="panel-title">
+                            No history yet
+                        </div>
+                    </div>
+                </div>
+            `;
+
+        }else{
+
+            historyStore.forEach(item => {
+
+                const row = document.createElement("div");
+
+                row.className = "panel-row";
+
+                row.innerHTML = `
+                    <div class="panel-main">
+                        <div class="panel-title">
+                            ${escapeHTML(item.title || getDomainTitle(item.url))}
+                        </div>
+                        <div class="panel-meta">
+                            ${escapeHTML(item.url)}
+                        </div>
+                    </div>
+
+                    <button class="action">
+                        Open
+                    </button>
+                `;
+
+                row.querySelector("button").addEventListener(
+                    "click",
+                    () => navigate(item.url)
+                );
+
+                panel.appendChild(row);
+
+            });
+
+        }
+
+        wrapper.querySelector("#clearHistory")
+            .addEventListener("click",() => {
+
+                historyStore = [];
+                saveJSON(HISTORY_KEY,historyStore);
+
+                showToast("History cleared");
+
+                showInternalPage("history");
+
+            });
+
+        return wrapper;
+    }
+
+    if(tab.mode === "bookmarks"){
+
+        wrapper.innerHTML = `
+            <h1>Bookmarks</h1>
+
+            <div class="internal-sub">
+                Your saved websites
+            </div>
+
+            <div class="panel" id="bookmarkPanel"></div>
+        `;
+
+        const panel = wrapper.querySelector("#bookmarkPanel");
+
+        if(bookmarks.length === 0){
+
+            panel.innerHTML = `
+                <div class="panel-row">
+                    <div class="panel-main">
+                        <div class="panel-title">
+                            No bookmarks yet
+                        </div>
+
+                        <div class="panel-meta">
+                            Click ☆ in the toolbar to save a page.
+                        </div>
+                    </div>
+                </div>
+            `;
+
+        }else{
+
+            bookmarks.forEach(item => {
+
+                const row = document.createElement("div");
+
+                row.className = "panel-row";
+
+                row.innerHTML = `
+                    <div class="panel-main">
+                        <div class="panel-title">
+                            ${escapeHTML(item.title || getDomainTitle(item.url))}
+                        </div>
+
+                        <div class="panel-meta">
+                            ${escapeHTML(item.url)}
+                        </div>
+                    </div>
+
+                    <button class="action openBookmark">
+                        Open
+                    </button>
+
+                    <button class="action danger removeBookmark">
+                        Remove
+                    </button>
+                `;
+
+                row.querySelector(".openBookmark")
+                    .addEventListener(
+                        "click",
+                        () => navigate(item.url)
+                    );
+
+                row.querySelector(".removeBookmark")
+                    .addEventListener(
+                        "click",
+                        () => {
+
+                            bookmarks = bookmarks.filter(
+                                b => b.url !== item.url
+                            );
+
+                            saveJSON(
+                                BOOKMARKS_KEY,
+                                bookmarks
+                            );
+
+                            showToast("Bookmark removed");
+
+                            showInternalPage("bookmarks");
+
+                        }
+                    );
+
+                panel.appendChild(row);
+
+            });
+
+        }
+
+        return wrapper;
+    }
+
+    if(tab.mode === "downloads"){
+
+        wrapper.innerHTML = `
+            <h1>Downloads</h1>
+
+            <div class="internal-sub">
+                Galaxy download information
+            </div>
+
+            <div class="panel">
+
+                <div class="panel-row">
+                    <div class="panel-main">
+                        <div class="panel-title">
+                            Downloads
+                        </div>
+
+                        <div class="panel-meta">
+                            Galaxy does not maintain a separate download manager.
+                            Files opened by websites are handled by your browser.
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        `;
+
+        return wrapper;
+    }
+
+    if(tab.mode === "settings"){
+
+        wrapper.innerHTML = `
+            <h1>Settings</h1>
+
+            <div class="internal-sub">
+                Configure Galaxy Browser
+            </div>
+
+            <div class="panel">
+
+                <div class="panel-row">
+
+                    <div class="panel-main">
+
+                        <div class="panel-title">
+                            Default Search Engine
+                        </div>
+
+                        <div class="panel-meta">
+                            Used when you type a search query.
+                        </div>
+
+                    </div>
+
+                    <select id="settingsSearch"
+                            style="
+                                background:#101b2b;
+                                color:#cfe0f3;
+                                border:1px solid #29415e;
+                                padding:8px;
+                                border-radius:7px;
+                            ">
+
+                        <option value="duck">
+                            DuckDuckGo
+                        </option>
+
+                        <option value="bing">
+                            Bing
+                        </option>
+
+                        <option value="google">
+                            Google
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="panel-row">
+
+                    <div class="panel-main">
+
+                        <div class="panel-title">
+                            Embedded Websites
+                        </div>
+
+                        <div class="panel-meta">
+                            Galaxy loads normal websites through its local
+                            proxy when the proxy server is running.
+                            Some websites may still restrict embedding.
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="panel-row">
+
+                    <div class="panel-main">
+
+                        <div class="panel-title">
+                            Galaxy Data
+                        </div>
+
+                        <div class="panel-meta">
+                            Clear history, bookmarks and settings.
+                        </div>
+
+                    </div>
+
+                    <button class="action danger" id="clearData">
+                        Clear Data
+                    </button>
+
+                </div>
+
+            </div>
+        `;
+
+        const select =
+            wrapper.querySelector("#settingsSearch");
+
+        select.value = settings.searchEngine;
+
+        select.addEventListener("change",() => {
+
+            settings.searchEngine = select.value;
+
+            saveJSON(
+                SETTINGS_KEY,
+                settings
+            );
+
+            document.getElementById("searchEngine").value =
+                settings.searchEngine;
+
+            showToast("Search engine updated");
+
+        });
+
+        wrapper.querySelector("#clearData")
+            .addEventListener("click",() => {
+
+                historyStore = [];
+                bookmarks = [];
+
+                settings = {
+                    ...DEFAULT_SETTINGS
+                };
+
+                saveJSON(
+                    HISTORY_KEY,
+                    historyStore
+                );
+
+                saveJSON(
+                    BOOKMARKS_KEY,
+                    bookmarks
+                );
+
+                saveJSON(
+                    SETTINGS_KEY,
+                    settings
+                );
+
+                document.getElementById("searchEngine").value =
+                    settings.searchEngine;
+
+                showToast("Galaxy data cleared");
+
+                showInternalPage("settings");
+
+            });
+
+        return wrapper;
+    }
+
+    if(tab.mode === "about"){
+
+        wrapper.innerHTML = `
+            <h1>About Galaxy</h1>
+
+            <div class="internal-sub">
+                Galaxy Browser
+            </div>
+
+            <div class="panel">
+
+                <div class="panel-row">
+                    <div class="panel-main">
+                        <div class="panel-title">
+                            Galaxy Browser
+                        </div>
+
+                        <div class="panel-meta">
+                            A local browser interface built with HTML,
+                            CSS and JavaScript.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel-row">
+                    <div class="panel-main">
+                        <div class="panel-title">
+                            Website Proxy
+                        </div>
+
+                        <div class="panel-meta">
+                            ${escapeHTML(PROXY_ORIGIN)}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel-row">
+                    <div class="panel-main">
+                        <div class="panel-title">
+                            Internal Search
+                        </div>
+
+                        <div class="panel-meta">
+                            Galaxy searches stay inside Galaxy instead
+                            of immediately opening another browser window.
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        `;
+
+        return wrapper;
+    }
+
+    return createHomeView(tab);
+}
+
+function showInternalPage(page){
+
+    const tab = getActiveTab();
+
+    if(!tab){
+        return;
+    }
+
+    tab.mode = page;
+
+    switch(page){
+
+        case "history":
+            tab.url = "galaxy://history";
+            tab.title = "History";
+            break;
+
+        case "bookmarks":
+            tab.url = "galaxy://bookmarks";
+            tab.title = "Bookmarks";
+            break;
+
+        case "downloads":
+            tab.url = "galaxy://downloads";
+            tab.title = "Downloads";
+            break;
+
+        case "settings":
+            tab.url = "galaxy://settings";
+            tab.title = "Settings";
+            break;
+
+        case "about":
+            tab.url = "galaxy://about";
+            tab.title = "About Galaxy";
+            break;
+
+        default:
+            tab.mode = "home";
+            tab.url = HOME_URL;
+            tab.title = "New Tab";
+    }
+
+    renderTabs();
+    renderActiveTab();
+}
+
+/* =========================================================
+   WEB VIEW
+========================================================= */
+
+function showWebView(tab){
+
+    const view = ensureView(tab);
+
+    view.className = "view active";
+
+    view.innerHTML = "";
+
+    if(!tab.frame){
+
+        tab.frame = document.createElement("iframe");
+
+        tab.frame.allow =
+            "accelerometer; autoplay; clipboard-write; encrypted-media; " +
+            "gyroscope; picture-in-picture; web-share; fullscreen";
+
+        tab.frame.allowFullscreen = true;
+
+        tab.frame.referrerPolicy =
+            "strict-origin-when-cross-origin";
+
+        tab.frame.addEventListener("load",() => {
+
+            if(tab.id !== activeTabId){
+                return;
+            }
+
+            stopLoading();
+
+            statusText.textContent =
+                "Loaded " + getDomainTitle(tab.url);
+
+        });
+
+        tab.frame.addEventListener("error",() => {
+
+            if(tab.id !== activeTabId){
+                return;
+            }
+
+            stopLoading();
+
+            showWebsiteError(
+                tab,
+                "Galaxy could not load this website."
+            );
+
+        });
+
+    }
+
+    view.appendChild(tab.frame);
+}
+
+/* =========================================================
+   WEBSITE ERROR
+========================================================= */
+
+function showWebsiteError(tab,message){
+
+    const view = ensureView(tab);
+
+    view.innerHTML = `
+        <div class="block-page">
+
+            <div class="block-card">
+
+                <div class="block-icon">⚠</div>
+
+                <h2>Website Could Not Be Loaded</h2>
+
+                <p>
+                    ${escapeHTML(message)}
+                </p>
+
+                <div class="block-url">
+                    ${escapeHTML(tab.url)}
+                </div>
+
+                <div class="block-actions">
+
+                    <button class="primary"
+                            id="tryProxyAgain">
+                        Try Again
+                    </button>
+
+                    <button class="secondary"
+                            id="directOpen">
+                        Open Directly
+                    </button>
+
+                    <button class="secondary"
+                            id="copyAddress">
+                        Copy Address
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+    `;
+
+    view.className = "view active";
+
+    view.querySelector("#tryProxyAgain")
+        .addEventListener("click",() => {
+
+            loadWebsite(tab,tab.url,true);
+
+        });
+
+    view.querySelector("#directOpen")
+        .addEventListener("click",() => {
+
+            window.open(
+                tab.url,
+                "_blank",
+                "noopener,noreferrer"
+            );
+
+        });
+
+    view.querySelector("#copyAddress")
+        .addEventListener("click",async() => {
+
+            try{
+                await navigator.clipboard.writeText(tab.url);
+                showToast("Address copied");
+            }catch{
+                showToast("Could not copy address");
+            }
+
+        });
+}
+
+/* =========================================================
+   NAVIGATION
+========================================================= */
+
+function navigate(input){
+
+    const value = input.trim();
+
+    if(!value){
+        return;
+    }
+
+    if(value === HOME_URL){
+        goHome();
+        return;
+    }
+
+    if(value.startsWith("galaxy://")){
+        const page = value.substring(9);
+        showInternalPage(page);
+        return;
+    }
+
+    if(isProbablyURL(value)){
+
+        const url = normalizeURL(value);
+
+        loadWebsite(
+            getActiveTab(),
+            url,
+            false
+        );
+
+        return;
+    }
+
+    showSearchPage(value);
+}
+
+function commitNavigation(tab,url,title){
+
+    if(!tab){
+        return;
+    }
+
+    tab.url = url;
+    tab.title = title || getDomainTitle(url);
+
+    tab.mode = "web";
+
+    /*
+       If this navigation was generated by the proxy reporting
+       the same URL we already committed, do not add it twice.
+    */
+
+    if(
+        tab.history.length === 0 ||
+        tab.history[tab.historyIndex]?.url !== url
+    ){
+
+        tab.history =
+            tab.history.slice(
+                0,
+                tab.historyIndex + 1
+            );
+
+        tab.history.push({
+            url,
+            title:tab.title
+        });
+
+        tab.historyIndex =
+            tab.history.length - 1;
+    }
+
+    addGlobalHistory(
+        url,
+        tab.title
+    );
+
+    renderTabs();
+    updateToolbar();
+}
+
+function loadWebsite(tab,url,retry){
+
+    if(!tab){
+        return;
+    }
+
+    if(!isHTTP(url)){
+        return;
+    }
+
+    startLoading();
+
+    tab.pendingURL = url;
+
+    /*
+       YouTube video pages get an official YouTube embed.
+       This keeps video playback working without trying to
+       rewrite the entire YouTube application.
+    */
+
+    if(isYouTubeURL(url)){
+
+        const videoId = getYouTubeVideoId(url);
+
+        if(videoId){
+
+            commitNavigation(
+                tab,
+                url,
+                "YouTube"
+            );
+
+            const view = ensureView(tab);
+
+            view.innerHTML = "";
+
+            view.className = "view active";
+
+            const frame =
+                document.createElement("iframe");
+
+            frame.src =
+                makeYouTubeEmbedURL(videoId);
+
+            frame.allow =
+                "accelerometer; autoplay; clipboard-write; " +
+                "encrypted-media; gyroscope; picture-in-picture; " +
+                "web-share; fullscreen";
+
+            frame.allowFullscreen = true;
+
+            frame.referrerPolicy =
+                "strict-origin-when-cross-origin";
+
+            frame.style.width = "100%";
+            frame.style.height = "100%";
+            frame.style.border = "0";
+
+            tab.frame = frame;
+
+            view.appendChild(frame);
+
+            frame.addEventListener(
+                "load",
+                stopLoading
+            );
+
+            address.value = url;
+
+            return;
+        }
+    }
+
+    /*
+       NORMAL WEBSITE PATH
+
+       This is the important repair.
+
+       Every normal HTTP/HTTPS page gets sent explicitly
+       to the proxy on port 3001.
+    */
+
+    if(!proxyOnline && !retry){
+
+        checkProxy().then(() => {
+
+            if(proxyOnline){
+
+                loadWebsite(
+                    tab,
+                    url,
+                    true
+                );
+
+            }else{
+
+                commitNavigation(
+                    tab,
+                    url,
+                    getDomainTitle(url)
+                );
+
+                showWebsiteError(
+                    tab,
+                    "The Galaxy website proxy is not running. Start server.js and try again."
+                );
+
+                stopLoading();
+
+            }
+
+        });
+
+        return;
+    }
+
+    commitNavigation(
+        tab,
+        url,
+        getDomainTitle(url)
+    );
+
+    const view = ensureView(tab);
+
+    view.className = "view active";
+
+    view.innerHTML = "";
+
+    const frame =
+        document.createElement("iframe");
+
+    /*
+       NO sandbox here.
+
+       Many normal websites need their scripts,
+       forms, storage and navigation capabilities.
+    */
+
+    frame.src = makeProxyURL(url);
+
+    frame.allow =
+        "accelerometer; autoplay; clipboard-write; " +
+        "encrypted-media; gyroscope; picture-in-picture; " +
+        "web-share; fullscreen";
+
+    frame.allowFullscreen = true;
+
+    frame.referrerPolicy =
+        "strict-origin-when-cross-origin";
+
+    frame.style.width = "100%";
+    frame.style.height = "100%";
+    frame.style.border = "0";
+
+    tab.frame = frame;
+
+    view.appendChild(frame);
+
+    address.value = url;
+
+    frame.addEventListener("load",() => {
+
+        stopLoading();
+
+        statusText.textContent =
+            "Loaded " + getDomainTitle(tab.url);
+
+    });
+
+    frame.addEventListener("error",() => {
+
+        stopLoading();
+
+        showWebsiteError(
+            tab,
+            "The proxy could not load this website."
+        );
+
+    });
+
+    updateToolbar();
+}
+
+/* =========================================================
+   PROXY NAVIGATION MESSAGE
+========================================================= */
+
+window.addEventListener("message",event => {
+
+    /*
+       The proxy runs on port 3001, so only accept messages
+       from that exact origin.
+    */
+
+    if(event.origin !== PROXY_ORIGIN){
+        return;
+    }
+
+    const tab = getActiveTab();
+
+    if(!tab || !tab.frame){
+        return;
+    }
+
+    if(
+        event.source !==
+        tab.frame.contentWindow
+    ){
+        return;
+    }
+
+    const data = event.data;
+
+    if(
+        !data ||
+        data.type !== "GALAXY_PAGE_UPDATE"
+    ){
+        return;
+    }
+
+    const reportedURL = data.url;
+
+    if(
+        !reportedURL ||
+        !/^https?:\/\//i.test(reportedURL)
+    ){
+        return;
+    }
+
+    const title =
+        data.title ||
+        getDomainTitle(reportedURL);
+
+    /*
+       A proxy navigation may be caused by:
+       - a normal link
+       - form submission
+       - JavaScript navigation
+       - history.pushState
+       - history.replaceState
+
+       If it is different from the tab URL,
+       record it in Galaxy history.
+    */
+
+    if(reportedURL !== tab.url){
+
+        tab.url = reportedURL;
+        tab.title = title;
+
+        if(!tab.suppressNextHistory){
+
+            tab.history =
+                tab.history.slice(
+                    0,
+                    tab.historyIndex + 1
+                );
+
+            tab.history.push({
+                url:reportedURL,
+                title
+            });
+
+            tab.historyIndex =
+                tab.history.length - 1;
+
+            addGlobalHistory(
+                reportedURL,
+                title
+            );
+
+        }else{
+
+            tab.suppressNextHistory = false;
+        }
+    }else{
+
+        tab.title = title;
+        tab.pendingURL = null;
+    }
+
+    address.value = tab.url;
+
+    renderTabs();
+    updateToolbar();
+
+});
+
+/* =========================================================
+   BACK / FORWARD
+========================================================= */
+
+function goBack(){
+
+    const tab = getActiveTab();
+
+    if(!tab){
+        return;
+    }
+
+    if(tab.historyIndex <= 0){
+        return;
+    }
+
+    tab.historyIndex--;
+
+    const entry =
+        tab.history[tab.historyIndex];
+
+    tab.suppressNextHistory = true;
+
+    tab.url = entry.url;
+    tab.title = entry.title;
+
+    if(isHTTP(entry.url)){
+
+        loadWebsite(
+            tab,
+            entry.url,
+            true
+        );
+
+    }else{
+
+        renderTabs();
+        renderActiveTab();
+    }
+
+    updateToolbar();
+}
+
+function goForward(){
+
+    const tab = getActiveTab();
+
+    if(!tab){
+        return;
+    }
+
+    if(
+        tab.historyIndex >=
+        tab.history.length - 1
+    ){
+        return;
+    }
+
+    tab.historyIndex++;
+
+    const entry =
+        tab.history[tab.historyIndex];
+
+    tab.suppressNextHistory = true;
+
+    tab.url = entry.url;
+    tab.title = entry.title;
+
+    if(isHTTP(entry.url)){
+
+        loadWebsite(
+            tab,
+            entry.url,
+            true
+        );
+
+    }else{
+
+        renderTabs();
+        renderActiveTab();
+    }
+
+    updateToolbar();
+}
+
+function reloadPage(){
+
+    const tab = getActiveTab();
+
+    if(!tab){
+        return;
+    }
+
+    if(tab.mode === "web"){
+
+        if(tab.frame){
+
+            startLoading();
+
+            try{
+                tab.frame.contentWindow.location.reload();
+            }catch{
+
+                loadWebsite(
+                    tab,
+                    tab.url,
+                    true
+                );
+            }
+
+        }else{
+
+            loadWebsite(
+                tab,
+                tab.url,
+                true
+            );
+        }
+
+    }else{
+
+        renderActiveTab();
+
+    }
+}
+
+function goHome(){
+
+    const tab = getActiveTab();
+
+    if(!tab){
+        return;
+    }
+
+    tab.mode = "home";
+    tab.url = HOME_URL;
+    tab.title = "New Tab";
+
+    tab.history = [
+        {
+            url:HOME_URL,
+            title:"New Tab"
+        }
+    ];
+
+    tab.historyIndex = 0;
+    tab.pendingURL = null;
+    tab.frame = null;
+
+    renderTabs();
+    renderActiveTab();
+
+    address.value = "";
+
+    statusText.textContent =
+        "Galaxy home";
+
+}
+
+/* =========================================================
+   HISTORY
+========================================================= */
+
+function addGlobalHistory(url,title){
+
+    if(!isHTTP(url)){
+        return;
+    }
+
+    historyStore =
+        historyStore.filter(
+            item => item.url !== url
+        );
+
+    historyStore.unshift({
+        url,
+        title:title || getDomainTitle(url),
+        time:Date.now()
+    });
+
+    historyStore =
+        historyStore.slice(0,300);
+
+    saveJSON(
+        HISTORY_KEY,
+        historyStore
+    );
+}
+
+/* =========================================================
+   BOOKMARKS
+========================================================= */
+
+function isBookmarked(url){
+
+    return bookmarks.some(
+        item => item.url === url
+    );
+}
+
+function toggleBookmark(){
+
+    const tab = getActiveTab();
+
+    if(!tab || !isHTTP(tab.url)){
+        showToast(
+            "Only website pages can be bookmarked."
+        );
+        return;
+    }
+
+    if(isBookmarked(tab.url)){
+
+        bookmarks =
+            bookmarks.filter(
+                item => item.url !== tab.url
+            );
+
+        showToast("Bookmark removed");
+
+    }else{
+
+        bookmarks.unshift({
+            url:tab.url,
+            title:tab.title || getDomainTitle(tab.url),
+            time:Date.now()
+        });
+
+        bookmarks =
+            bookmarks.slice(0,300);
+
+        showToast("Bookmark saved");
+    }
+
+    saveJSON(
+        BOOKMARKS_KEY,
+        bookmarks
+    );
+
+    updateBookmarkButton();
+}
+
+function updateBookmarkButton(){
+
+    const tab = getActiveTab();
+
+    if(
+        tab &&
+        isHTTP(tab.url) &&
+        isBookmarked(tab.url)
+    ){
+
+        bookmarkBtn.textContent = "★";
+        bookmarkBtn.style.color = "#ffd75a";
+
+    }else{
+
+        bookmarkBtn.textContent = "☆";
+        bookmarkBtn.style.color = "";
+
+    }
+}
+
+/* =========================================================
+   TOOLBAR
+========================================================= */
+
+function updateToolbar(){
+
+    const tab = getActiveTab();
+
+    if(!tab){
+        return;
+    }
+
+    address.value =
+        isHTTP(tab.url)
+            ? tab.url
+            : "";
+
+    backBtn.disabled =
+        tab.historyIndex <= 0;
+
+    forwardBtn.disabled =
+        tab.historyIndex >=
+        tab.history.length - 1;
+
+    if(isHTTP(tab.url)){
+
+        security.textContent =
+            /^https:\/\//i.test(tab.url)
+                ? "🔒"
+                : "⚠";
+
+        statusText.textContent =
+            getDomainTitle(tab.url);
+
+    }else{
+
+        security.textContent = "◉";
+
+        statusText.textContent =
+            "Galaxy";
+
+    }
+
+    updateBookmarkButton();
+}
+
+/* =========================================================
+   LOADING
+========================================================= */
+
+function startLoading(){
+
+    loadingLine.style.width = "25%";
+
+    setTimeout(() => {
+
+        loadingLine.style.width = "65%";
+
+    },100);
+
+    setTimeout(() => {
+
+        loadingLine.style.width = "88%";
+
+    },350);
+}
+
+function stopLoading(){
+
+    loadingLine.style.width = "100%";
+
+    setTimeout(() => {
+
+        loadingLine.style.width = "0%";
+
+    },250);
+}
+
+/* =========================================================
+   TOAST
+========================================================= */
+
+function showToast(message){
+
+    clearTimeout(toastTimer);
+
+    const toast =
+        document.getElementById("toast");
+
+    toast.textContent = message;
+
+    toast.classList.add("show");
+
+    toastTimer =
+        setTimeout(() => {
+
+            toast.classList.remove("show");
+
+        },2400);
+}
+
+/* =========================================================
+   MENU
+========================================================= */
+
+function toggleMenu(){
+
+    menu.classList.toggle("open");
+
+}
+
+function closeMenu(){
+
+    menu.classList.remove("open");
+
+}
+
+menuBtn.addEventListener(
+    "click",
+    event => {
+
+        event.stopPropagation();
+
+        toggleMenu();
+
+    }
+);
+
+document.addEventListener(
+    "click",
+    event => {
+
+        if(
+            menu.classList.contains("open") &&
+            !menu.contains(event.target) &&
+            event.target !== menuBtn
+        ){
+
+            closeMenu();
+
+        }
+
+    }
+);
+
+document.getElementById("menuNewTab")
+    .addEventListener("click",() => {
+
+        closeMenu();
+        newTab();
+
+    });
+
+document.getElementById("menuDuplicate")
+    .addEventListener("click",() => {
+
+        const source = getActiveTab();
+
+        if(!source){
+            return;
+        }
+
+        const copy = createTabData();
+
+        copy.title = source.title;
+        copy.url = source.url;
+        copy.mode = source.mode;
+
+        copy.history =
+            JSON.parse(
+                JSON.stringify(source.history)
+            );
+
+        copy.historyIndex =
+            source.historyIndex;
+
+        tabs.push(copy);
+
+        activeTabId = copy.id;
+
+        closeMenu();
+
+        renderTabs();
+        renderActiveTab();
+
+        if(isHTTP(copy.url)){
+
+            loadWebsite(
+                copy,
+                copy.url,
+                true
+            );
+
+        }
+
+    });
+
+document.getElementById("menuBookmark")
+    .addEventListener("click",() => {
+
+        closeMenu();
+        toggleBookmark();
+
+    });
+
+document.getElementById("menuHistory")
+    .addEventListener("click",() => {
+
+        closeMenu();
+        showInternalPage("history");
+
+    });
+
+document.getElementById("menuBookmarks")
+    .addEventListener("click",() => {
+
+        closeMenu();
+        showInternalPage("bookmarks");
+
+    });
+
+document.getElementById("menuDownloads")
+    .addEventListener("click",() => {
+
+        closeMenu();
+        showInternalPage("downloads");
+
+    });
+
+document.getElementById("menuSettings")
+    .addEventListener("click",() => {
+
+        closeMenu();
+        showInternalPage("settings");
+
+    });
+
+document.getElementById("menuAbout")
+    .addEventListener("click",() => {
+
+        closeMenu();
+        showInternalPage("about");
+
+    });
+
+document.getElementById("menuDirect")
+    .addEventListener("click",() => {
+
+        closeMenu();
+
+        const tab = getActiveTab();
+
+        if(tab && isHTTP(tab.url)){
+
+            window.open(
+                tab.url,
+                "_blank",
+                "noopener,noreferrer"
+            );
+
+        }else{
+
+            showToast(
+                "There is no website to open."
+            );
+
+        }
+
+    });
+
+/* =========================================================
+   NAVIGATION BUTTON EVENTS
+========================================================= */
+
+backBtn.addEventListener(
+    "click",
+    goBack
+);
+
+forwardBtn.addEventListener(
+    "click",
+    goForward
+);
+
+reloadBtn.addEventListener(
+    "click",
+    reloadPage
+);
+
+homeBtn.addEventListener(
+    "click",
+    goHome
+);
+
+bookmarkBtn.addEventListener(
+    "click",
+    toggleBookmark
+);
+
+/* =========================================================
+   ADDRESS BAR
+========================================================= */
+
+address.addEventListener(
+    "keydown",
+    event => {
+
+        if(event.key === "Enter"){
+
+            event.preventDefault();
+
+            navigate(address.value);
+
+            address.blur();
+
+        }
+
+        if(event.key === "Escape"){
+
+            address.blur();
+
+            updateToolbar();
+
+        }
+
+    }
+);
+
+address.addEventListener(
+    "focus",
+    () => {
+
+        address.select();
+
+    }
+);
+
+/* =========================================================
+   SEARCH ENGINE
+========================================================= */
+
+const searchEngine =
+    document.getElementById("searchEngine");
+
+searchEngine.value =
+    settings.searchEngine;
+
+searchEngine.addEventListener(
+    "change",
+    () => {
+
+        settings.searchEngine =
+            searchEngine.value;
+
+        saveJSON(
+            SETTINGS_KEY,
+            settings
+        );
+
+    }
+);
+
+/* =========================================================
+   KEYBOARD SHORTCUTS
+========================================================= */
+
+document.addEventListener(
+    "keydown",
+    event => {
+
+        if(
+            event.ctrlKey &&
+            event.key.toLowerCase() === "l"
+        ){
+
+            event.preventDefault();
+
+            address.focus();
+            address.select();
+
+        }
+
+        else if(
+            event.ctrlKey &&
+            event.key.toLowerCase() === "t"
+        ){
+
+            event.preventDefault();
+
+            newTab();
+
+        }
+
+        else if(
+            event.ctrlKey &&
+            event.key.toLowerCase() === "w"
+        ){
+
+            event.preventDefault();
+
+            if(getActiveTab()){
+                closeTab(activeTabId);
+            }
+
+        }
+
+        else if(
+            event.ctrlKey &&
+            event.key === "Tab"
+        ){
+
+            event.preventDefault();
+
+            if(tabs.length > 1){
+
+                const index =
+                    tabs.findIndex(
+                        t => t.id === activeTabId
+                    );
+
+                const next =
+                    event.shiftKey
+                        ? (index - 1 + tabs.length) % tabs.length
+                        : (index + 1) % tabs.length;
+
+                switchTab(
+                    tabs[next].id
+                );
+
+            }
+
+        }
+
+        else if(
+            event.ctrlKey &&
+            event.key.toLowerCase() === "r"
+        ){
+
+            event.preventDefault();
+
+            reloadPage();
+
+        }
+
+        else if(
+            event.altKey &&
+            event.key === "ArrowLeft"
+        ){
+
+            event.preventDefault();
+
+            goBack();
+
+        }
+
+        else if(
+            event.altKey &&
+            event.key === "ArrowRight"
+        ){
+
+            event.preventDefault();
+
+            goForward();
+
+        }
+
+        else if(
+            event.key === "Escape"
+        ){
+
+            stopLoading();
+
+        }
+
+    }
+);
+
+/* =========================================================
+   START GALAXY
+========================================================= */
+
+function startGalaxy(){
+
+    if(
+        settings &&
+        settings.searchEngine
+    ){
+
+        searchEngine.value =
+            settings.searchEngine;
+
+    }
+
+    /*
+       Galaxy always starts locally.
+       It does NOT require port 3000 just to display.
+    */
+
+    const tab = newTab();
+
+    goHome();
+
+    checkProxy();
+
+    /*
+       Recheck shortly after startup in case
+       server.js is starting at the same time.
+    */
+
+    setTimeout(
+        checkProxy,
+        1500
+    );
+
+    setTimeout(
+        checkProxy,
+        4000
+    );
+
+    console.log(
+        "Galaxy Browser started."
+    );
+
+    console.log(
+        "Proxy:",
+        PROXY_ORIGIN
+    );
+}
+
+startGalaxy();
+
+</script>
+
+</body>
+</html>
+```
